@@ -2,9 +2,9 @@ export default [
     {
         title: 'Stoatx',
         role: 'Creator & Maintainer',
-        description: 'An npm package inspired by discordx, designed specifically for building applications and bots within the Stoat ecosystem.',
-        tag: 'NPM Package',
-        tagColor: 'primary' as const,
+        description: 'An npm package inspired by discordx, designed specifically for building applications and bots within the Stoat ecosystem. It has been deprecated.',
+        tag: 'NPM Package/Abandoned',
+        tagColor: 'error' as const,
         links: [
             { label: 'NPM', variant: 'contained' as const, href: "https://npmx.dev/package/stoatx" },
             { label: 'Source Code', variant: 'outlined' as const, href: "https://github.com/stoatx-ts/stoatx" },
@@ -12,10 +12,10 @@ export default [
     },
     {
         title: 'Stoat',
-        role: 'Backend & Frontend Contributor & Turkish Translation Maintainer',
-        description: 'I develop new features for Stoat and translate it to Turkish.',
-        tag: 'Volunteer / Open Source',
-        tagColor: 'secondary' as const,
+        role: 'EX (Backend & Frontend Contributor & Turkish Translation Maintainer)',
+        description: 'I used to develop new features for Stoat and translate it to Turkish.',
+        tag: 'Ex Volunteer / Open Source',
+        tagColor: 'error' as const,
         links: [
             { label: 'Website', variant: 'outlined' as const, href: "https://stoat.chat/" },
         ]
