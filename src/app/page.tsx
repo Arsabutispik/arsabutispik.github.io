@@ -1,6 +1,7 @@
 'use client';
 
 import {Container, Typography, Box, Button, Grid, Card, CardContent, CardActions, Chip, Stack} from '@mui/material';
+import EmailIcon from '@mui/icons-material/Email';
 import Link from 'next/link';
 import projects from './projects/projects';
 
@@ -38,6 +39,13 @@ export default function Home() {
             Read My Blog
           </Button>
         </Box>
+        <Button
+          href="mailto:ispik@ispik.dev"
+          startIcon={<EmailIcon />}
+          sx={{ mt: 2, textTransform: 'none' }}
+        >
+          ispik@ispik.dev
+        </Button>
       </Box>
 
       <Box sx={{ mb: 12, textAlign: 'center' }}>

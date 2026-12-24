@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     "Mechatronics Engineering",
     "Open Source",
     "Discordx",
-    "Mally",
+    "Stoatx",
     "TypeScript",
     "TypeScript Developer",
   ],
