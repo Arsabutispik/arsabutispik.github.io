@@ -10,7 +10,7 @@ const theme = createTheme({
     dark: true,
   },
   typography: {
-    fontFamily: 'inherit',
+    fontFamily: 'var(--font-geist-sans), Arial, Helvetica, sans-serif',
   },
   components: {
     MuiButton: {

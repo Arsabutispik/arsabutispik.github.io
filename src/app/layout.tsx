@@ -4,6 +4,7 @@ import "./globals.css";
 import ThemeRegistry from "@/components/ThemeRegistry";
 import InitColorSchemeScript from "@mui/material/InitColorSchemeScript";
 import Navbar from "@/components/Navbar";
+import { pageMetadata, siteUrl } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,9 +17,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "İspik | Mechatronics Engineering Student & Software Developer",
-  description:
-    "I'm İspik, a mechatronics engineering student with a deep passion for building backend software and system architectures. Explore my portfolio, open-source projects, and technical blog.",
+  ...pageMetadata({
+    title: "İspik | Mechatronics Engineering Student & Software Developer",
+    description:
+      "I'm İspik, a mechatronics engineering student with a deep passion for building backend software and system architectures. Explore my portfolio, open-source projects, and technical blog.",
+    path: "/",
+  }),
+  metadataBase: new URL(siteUrl),
   keywords: [
     "İspik",
     "Portfolio",
@@ -31,32 +36,8 @@ export const metadata: Metadata = {
     "TypeScript",
     "TypeScript Developer",
   ],
-  authors: [{ name: "İspik", url: "https://ispik.dev" }],
+  authors: [{ name: "İspik", url: siteUrl }],
   creator: "İspik",
-  openGraph: {
-    type: "website",
-    locale: "en_GB",
-    url: "https://ispik.dev",
-    siteName: "İspik's Portfolio",
-    title: "İspik | Software Developer & Mechatronics Student",
-    description:
-      "I'm İspik, a mechatronics engineering student with a deep passion for building backend software and system architectures. Explore my portfolio, open-source projects, and technical blog.",
-    images: [
-      {
-        url: "https://ispik.dev/android-chrome-512x512.png",
-        width: 512,
-        height: 512,
-        alt: "İspik's Avatar",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary",
-    title: "İspik | Software Developer",
-    description:
-      "Mechatronics engineering student & backend software developer. Explore my projects and blog.",
-    images: ["https://ispik.dev/android-chrome-512x512.png"],
-  },
 };
 
 export default function RootLayout({

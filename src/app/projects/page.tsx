@@ -1,7 +1,12 @@
-'use client';
-
 import { Container, Typography, Box, Grid, Card, CardContent, CardActions, Button, Chip, Stack } from '@mui/material';
 import projects from './projects';
+import { pageMetadata } from '@/lib/site';
+
+export const metadata = pageMetadata({
+  title: 'Projects | İspik',
+  description: "An overview of İspik's open-source work, packages, and volunteer positions.",
+  path: '/projects',
+});
 
 export default function Projects() {
   return (

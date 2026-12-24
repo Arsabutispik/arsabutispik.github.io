@@ -12,7 +12,7 @@ export default [
     },
     {
         title: 'Stoat',
-        role: 'Backend & Frontend Contributor & Turkish Translation Maintainer)',
+        role: 'Backend & Frontend Contributor & Turkish Translation Maintainer',
         description: 'I develop new features for Stoat and translate it to Turkish.',
         tag: 'Volunteer / Open Source',
         tagColor: 'secondary' as const,

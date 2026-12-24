@@ -1,6 +1,8 @@
 import { Container, Typography, Box, Button } from '@mui/material';
 import Link from 'next/link';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 import { getPostBySlug, getAllPosts } from '@/lib/blog';
 import { MDXRemote } from 'next-mdx-remote/rsc';
 import rehypePrettyCode from 'rehype-pretty-code';
@@ -12,6 +14,20 @@ export function generateStaticParams() {
   return posts.map((post) => ({
     slug: post.slug,
   }));
+}
+
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await props.params;
+  const post = getPostBySlug(slug);
+
+  if (!post) return { title: 'Post not found | İspik' };
+
+  return pageMetadata({
+    title: `${post.title} | İspik`,
+    description: post.excerpt,
+    path: `/blog/${post.slug}`,
+    publishedTime: post.date || undefined,
+  });
 }
 
 export default async function BlogPost(props: { params: Promise<{ slug: string }> }) {

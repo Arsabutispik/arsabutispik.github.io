@@ -1,9 +1,11 @@
 'use client';
 
-import {Container, Typography, Box, Button, Grid, Card, CardContent, CardActions, Chip, Stack} from '@mui/material';
+import {Container, Typography, Box, Button, Grid, Card, CardContent, CardActions, Chip, Stack, Link as MuiLink} from '@mui/material';
 import EmailIcon from '@mui/icons-material/Email';
 import Link from 'next/link';
 import projects from './projects/projects';
+
+const skills = ['Rust', 'TypeScript'];
 
 export default function Home() {
   return (
@@ -11,7 +13,7 @@ export default function Home() {
       <Box sx={{ mt: 8, mb: 12, textAlign: 'center' }}>
         <Box 
           component="img"
-          src="/android-chrome-512x512.png" 
+          src="/avatar.webp" 
           alt="İspik's Cat"
           sx={{ 
             display: 'block',
@@ -27,10 +29,21 @@ export default function Home() {
         <Typography variant="h2" component="h1" gutterBottom fontWeight="bold">
           Hi, I am İspik
         </Typography>
+        <Typography variant="body2" sx={{ mb: 2 }}>
+          <MuiLink href="https://en.pronouns.page/@Ispik" target="_blank" rel="noopener" color="text.secondary">
+            My pronouns
+          </MuiLink>
+        </Typography>
         <Typography variant="h5" color="text.secondary" paragraph>
           A mechatronics engineering student with a passion for building software. I specialize mostly in
           backend development with a little bit of frontend
         </Typography>
+        <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 3, justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }}>
+          <Typography color="text.secondary">Mostly working with</Typography>
+          {skills.map((skill) => (
+            <Chip key={skill} label={skill} color="primary" variant="outlined" />
+          ))}
+        </Stack>
         <Box sx={{mt: 4, display: 'flex', gap: 2, justifyContent: 'center'}}>
           <Button variant="contained" size="large" component={Link} href="/projects">
             View My Work
@@ -46,38 +59,6 @@ export default function Home() {
         >
           ispik@ispik.dev
         </Button>
-      </Box>
-
-      <Box sx={{ mb: 12, textAlign: 'center' }}>
-        <Typography variant="h4" component="h2" gutterBottom fontWeight="bold" sx={{ mb: 4 }}>
-          My Pronouns
-        </Typography>
-      
-        <Box sx={{ maxWidth: 600, mx: 'auto' }}>
-          <Box
-            component="iframe"
-            src="https://en.pronouns.page/card/@Ispik?embed=true"
-            title="İspik's pronouns card"
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            sx={{
-              border: 0,
-              width: '100%',
-              height: 400,
-              borderRadius: 2,
-              display: 'block',
-            }}
-          />
-          <Button
-            size="small"
-            href="https://en.pronouns.page/@Ispik"
-            target="_blank"
-            rel="noopener"
-            sx={{ mt: 1 }}
-          >
-            View on pronouns.page
-          </Button>
-        </Box>
       </Box>
 
       <Typography variant="h4" component="h2" gutterBottom fontWeight="bold" sx={{mt: 8, mb: 4}}>

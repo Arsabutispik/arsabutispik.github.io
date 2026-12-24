@@ -35,7 +35,8 @@ const navItems = [
 ];
 
 export default function Navbar() {
-  const { mode, setMode } = useColorScheme();
+  const { mode, systemMode, setMode } = useColorScheme();
+  const resolvedMode = mode === 'system' ? systemMode : mode;
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
@@ -44,7 +45,7 @@ export default function Navbar() {
   };
 
   const toggleMode = () => {
-    setMode(mode === 'light' ? 'dark' : 'light');
+    setMode(resolvedMode === 'dark' ? 'light' : 'dark');
   };
 
   return (
@@ -114,8 +115,8 @@ export default function Navbar() {
             >
               <GitHubIcon />
             </IconButton>
-            <IconButton color="inherit" onClick={toggleMode}>
-              {mode === 'dark' ? <LightModeIcon /> : <DarkModeIcon />}
+            <IconButton color="inherit" onClick={toggleMode} aria-label="Toggle light/dark mode">
+              {resolvedMode === 'dark' ? <LightModeIcon /> : <DarkModeIcon />}
             </IconButton>
           </Box>
         </Toolbar>
