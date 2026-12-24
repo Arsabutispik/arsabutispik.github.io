@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ispik.dev
 
-## Getting Started
+My portfolio and blog, live at [ispik.dev](https://ispik.dev).
 
-First, run the development server:
+It's a static site built with [Next.js](https://nextjs.org), [MUI](https://mui.com) and Tailwind CSS. Blog posts are written in MDX.
+
+## Running it locally
+
+You need Node.js 20.9 or newer and [pnpm](https://pnpm.io).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open [localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command      | What it does                       |
+| ------------ | ---------------------------------- |
+| `pnpm dev`   | Starts the development server      |
+| `pnpm build` | Builds the static site into `out/` |
+| `pnpm lint`  | Runs ESLint                        |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Writing a blog post
 
-## Learn More
+Add an `.mdx` file to `src/content/blog`. The file name becomes the URL, so `my-post.mdx` is served at `/blog/my-post`.
 
-To learn more about Next.js, take a look at the following resources:
+```mdx
+---
+title: 'My Post'
+date: '2026-12-24'
+excerpt: 'Shown in the post list, search results and link previews.'
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Start sections with `##`, since the title is already the page's main heading.
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The post is added to the blog page and the sitemap automatically.
 
-## Deploy on Vercel
+## Where things are
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `src/app/page.tsx`: the home page, including the skills list
+- `src/app/projects/projects.ts`: the projects. The first two are featured on the home page.
+- `src/content/blog`: the blog posts
+- `src/lib/site.ts`: the site URL and the metadata shared by every page
+- `src/theme.ts`: the MUI theme
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deployment
+
+Every push to `master` builds the site and deploys it to GitHub Pages with [GitHub Actions](.github/workflows/build.yml).
+
+## Contact
+
+[ispik@ispik.dev](mailto:ispik@ispik.dev)
+
+## License
+
+[MIT](LICENSE)

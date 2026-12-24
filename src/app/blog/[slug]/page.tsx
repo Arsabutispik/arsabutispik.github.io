@@ -67,6 +67,14 @@ export default async function BlogPost(props: { params: Promise<{ slug: string }
       <Box sx={{ 
         typography: 'body1', 
         lineHeight: 1.8,
+        '& h2': { typography: 'h5', fontWeight: 'bold', mt: 5, mb: 2 },
+        '& h3': { typography: 'h6', fontWeight: 'bold', mt: 4, mb: 1 },
+        '& p': { mb: 2 },
+        '& ul, & ol': { pl: 3, mb: 2 },
+        '& ul': { listStyleType: 'disc' },
+        '& ol': { listStyleType: 'decimal' },
+        '& li': { mb: 1 },
+        '& a': { color: 'primary.main', textDecoration: 'underline' },
         '& pre': {
           bgcolor: '#1e1e1e',
           color: '#d4d4d4',

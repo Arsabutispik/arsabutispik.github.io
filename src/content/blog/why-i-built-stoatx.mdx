@@ -1,0 +1,90 @@
+---
+title: 'Why I Built Stoatx'
+date: '2026-12-24'
+excerpt: 'How a small command handler for Stoat bots turned into its own client library, and then a full SDK that works with user accounts too.'
+---
+
+Stoatx started as a simple command handler. Since then it has grown its own client library, and then a full SDK. This is how that happened.
+
+## It started with commands
+
+[Stoat](https://stoat.chat) is an open-source chat platform, and I wanted a nicer way to write bot commands for it. I had never used a bot framework before, so I went looking for inspiration and came across [discordx](https://github.com/discordx-ts/discordx). In discordx, a command is just a method with a decorator on it. I liked that design, and it felt like something I'd enjoy implementing.
+
+So in February 2026 I started building something similar on top of stoat.js, the official JavaScript library. It was called Mally back then, and all it did was find your commands and run them. In April I renamed it to Stoatx, and yes, the name comes from discordx too.
+
+The idea hasn't changed much since. This is a command today:
+
+```ts
+import { Stoat, SimpleCommand, type CommandContext } from "stoatx";
+
+@Stoat()
+export class PingCommand {
+  @SimpleCommand({ description: "Replies with Pong!", aliases: ["p"] })
+  async ping(ctx: CommandContext) {
+    await ctx.reply("Pong!");
+  }
+}
+```
+
+And this is the bot that runs it:
+
+```ts
+import { Client } from "stoatx";
+
+const client = new Client({ prefix: "!" });
+
+client.on("messageCreate", async (message) => {
+  await client.executeCommand(message);
+});
+
+await client.login(process.env.BOT_TOKEN!);
+```
+
+## Then I got fed up with stoat.js
+
+The commands were nice to write. Everything underneath them was less fun, mostly because I missed the small things discord.js does for you.
+
+Take updates. When a message is edited, discord.js gives you the old message and the new one, and both are real `Message` objects. In stoat.js, the previous message is a plain data object, without the getters and methods a `Message` has. When a role changes, you get the server, the role's ID and the old role, and looking up the new one is your job. None of this is hard to work around, but it adds up.
+
+It also felt heavy for a bot. stoat.js is built with [Solid](https://www.solidjs.com/) in mind: its collections are reactive, so a Solid interface can update itself when something changes. That's great for a web app, but a bot has no interface to update.
+
+I could keep working around it, or I could write my own. In May I replaced stoat.js with `@stoatx/client`, written from scratch.
+
+I wanted it to have the developer experience I was missing. Update events give you both versions, as the same kind of object:
+
+```ts
+client.on("messageUpdate", (oldMessage, newMessage) => {
+  if (oldMessage.content === newMessage.content) return;
+  console.log(`"${oldMessage.content}" is now "${newMessage.content}"`);
+});
+```
+
+Channels, servers, members, roles and users work the same way. The rest should feel familiar if you've used discord.js: managers, caches, and objects with methods on them. A few other things mattered to me:
+
+- **No UI framework inside.** Changes reach you as plain events. What you do with them is up to you.
+- **One object per thing.** When a user changes their name, the client updates the `User` you already have instead of creating another one.
+- **Memory you can control.** You can limit how much gets cached, and clear out old messages on a timer.
+
+Voice came in June, so bots could join calls and play audio.
+
+## Then it became an SDK
+
+At this point Stoatx was only for bots. Then someone suggested I turn it into a full SDK.
+
+That meant supporting user accounts, which need a lot that bots never touch: logging in with an email and password, two-factor authentication, sessions, unread messages, friends, synced settings. It also meant running in the browser, because that's where most people would build a client.
+
+Most of that landed in November. Voice moved into its own packages too, one for Node.js and one for browsers, so you only install it if you need it.
+
+To see if it all worked together, I built an [example client](https://github.com/stoatx-ts/stoatx/tree/main/apps/example-client) with React. You can log in, chat, manage friends and change settings, all through `@stoatx/client`. And since the library isn't tied to a UI framework, you could do the same with Vue, Svelte or Solid.
+
+## Where it is now
+
+Stoatx is now a few packages, and you pick the ones you need:
+
+- `stoatx` is the command framework, where it all began.
+- `@stoatx/client` is the client library, for bots and user accounts.
+- `@stoatx/voice-node` and `@stoatx/voice-browser` add voice.
+
+User account support is still new, so expect some rough edges. If you hit one, [open an issue](https://github.com/stoatx-ts/stoatx/issues).
+
+If you want to build something for Stoat, the [documentation](https://stoatx-ts.github.io/stoatx/) will take you from an empty folder to a working bot. The code is [on GitHub](https://github.com/stoatx-ts/stoatx), and contributions are welcome.
