@@ -1,8 +1,9 @@
 'use client';
 
-import {Container, Typography, Box, Button, Grid, Card, CardContent, CardActions, Chip, Stack, Link as MuiLink} from '@mui/material';
+import {Container, Typography, Box, Button, Grid, Card, CardContent, CardActions, Chip, Stack} from '@mui/material';
 import EmailIcon from '@mui/icons-material/Email';
 import Link from 'next/link';
+import PronounsDialog from '../components/PronounsDialog';
 import projects from './projects/projects';
 
 const skills = ['Rust', 'TypeScript'];
@@ -29,11 +30,7 @@ export default function Home() {
         <Typography variant="h2" component="h1" gutterBottom fontWeight="bold">
           Hi, I am İspik
         </Typography>
-        <Typography variant="body2" sx={{ mb: 2 }}>
-          <MuiLink href="https://en.pronouns.page/@Ispik" target="_blank" rel="noopener" color="text.secondary">
-            My pronouns
-          </MuiLink>
-        </Typography>
+        <PronounsDialog />
         <Typography variant="h5" color="text.secondary" paragraph>
           A mechatronics engineering student with a passion for building software. I specialize mostly in
           backend development with a little bit of frontend
