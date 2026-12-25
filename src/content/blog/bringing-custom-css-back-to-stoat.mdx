@@ -1,0 +1,145 @@
+---
+title: 'Bringing Custom CSS Back to Stoat'
+date: '2026-12-25'
+excerpt: 'The new Stoat client shipped without custom CSS. Bringing it back took two attempts, a lot of data attributes, and treating CSS selectors as a public API.'
+---
+
+[Stoat](https://stoat.chat)'s old client, Revite, had custom CSS. You could paste in a stylesheet and make the app look however you wanted. When the new client was pushed after the rebrand, that option was gone.
+
+It's now back, and in beta. This is how it got there, including the time I gave up on it.
+
+![The Stoat client with a custom theme: dark pink colours, see-through panels and a character illustration behind the whole app](/stoat-custom-css-theme.png)
+
+## The first attempt
+
+A few months ago I started researching how we could support custom CSS in the [new client](https://github.com/stoatchat/for-web). The biggest blocker was [Panda CSS](https://panda-css.com).
+
+I wasn't the only one who ran into it. In February, [amycatgirl](https://github.com/amycatgirl) had opened a [draft](https://github.com/stoatchat/for-web/pull/646) with a working custom CSS editor, and pointed out the same problem: without stable class names, there was little you could do with it.
+
+Panda lets you write styles next to your components in TypeScript, then turns them into small CSS classes at build time. Ours are also hashed, so an element ends up with class names like `.c_abc123`. They don't tell you what the element is, and they can change between builds. A theme that targets them could break with any update.
+
+Getting rid of Panda would have caused us far more issues than it solved, since the whole client is styled with it. So I looked for a way around it, and found data attributes:
+
+```html
+<div class="c_abc123 c_def456" data-component="message" data-part="author">
+```
+
+Panda keeps its generated classes, and themes get names that we choose and keep stable. We could treat those names as an API.
+
+I liked the idea, so I started building it, and then I hit a dead zone. Those attributes had to go on nearly every part of the app, which meant a *huge* diff. At the time it felt like too much to handle, so I left custom CSS for later.
+
+## The second attempt
+
+Later came when we announced that the old client would be going away. There was no date yet, but it felt like the best time to bring custom CSS back. My reason was simple: people loved it.
+
+I picked it up again a week or two before we released 0.19.0. The diff was still huge, and once the branch grew too long, I split the work into pull requests stacked on top of each other:
+
+1. [Core](https://github.com/stoatchat/for-web/pull/1911): the setting itself, and the groundwork for overriding the app's styles.
+2. [Surfaces](https://github.com/stoatchat/for-web/pull/1912): the server list, channels, messages, settings and the rest of the interface. This one touched 75 files.
+3. [Markdown](https://github.com/stoatchat/for-web/pull/1914): everything inside a message, plus the text editor.
+4. [Docs](https://github.com/stoatchat/for-web/pull/1915): a guide for theme makers and a reference.
+
+They were merged on December 21, after 0.19.1 went out with a few bug fixes.
+
+## Letting your CSS win
+
+Pasting CSS into a page is the easy part. It also has to beat the app's own styles, ideally without `!important` on every line.
+
+Panda helped here. It puts its styles in [cascade layers](https://developer.mozilla.org/en-US/docs/Web/CSS/@layer), and normal CSS outside a layer beats normal CSS inside one, no matter how specific the selectors are. So your CSS goes into a `<style>` element at the end of the page's head, outside any layer.
+
+The theme colours were a different story. The app set them as inline styles on `body`, which a stylesheet can't override without `!important`. I moved them into a normal `:root` rule that loads before yours, so changing the accent colour is now this simple:
+
+```css
+:root {
+  --md-sys-color-primary: #b69df8;
+}
+```
+
+## Custom CSS as a public API
+
+Once people build themes on something, changing it breaks their themes. So I treated custom CSS like any other public API: some names are supported, and everything else is an internal detail that can change at any time.
+
+The API has two parts.
+
+### Variables
+
+Components read their own variable first, then fall back to the app's theme. This is the message composer's background:
+
+```ts
+background: "var(--composer-background, var(--md-sys-color-surface-container-high))"
+```
+
+If you don't set `--composer-background`, nothing changes. If you do, only the composer does. There are more than 200 of these, so many themes won't need a single selector.
+
+### Hooks
+
+For everything else, there are the data attributes:
+
+- `data-component` is what the element belongs to, like `message`.
+- `data-part` is which piece of it this is, like `author` or `avatar`.
+- `data-action` is what a button does, like `reply` or `send`.
+
+There are also attributes for state, such as `data-selected` or `data-unread`. Together they let you write CSS that says what it does:
+
+```css
+/* Hide the GIF button */
+[data-component="composer"][data-action="gif"] {
+  display: none;
+}
+
+/* Tint your own messages */
+[data-component="message"][data-part="root"][data-own] {
+  background: rgb(182 157 248 / 6%);
+}
+```
+
+Shared components needed some extra care. An avatar can show up in a message, the member list or a reply, and you may only want to change one of them. So an avatar doesn't call itself `avatar`. It takes the name of whatever it's inside:
+
+```css
+[data-component="message"][data-part="avatar"] {
+  --avatar-radius: 4px;
+}
+```
+
+### Keeping the promise
+
+An API needs documentation, and nobody wants to update a table of hundreds of names by hand. A script reads the client's source code and [generates the reference](https://github.com/stoatchat/for-web/blob/main/doc/src/theming/reference.md) from it.
+
+There are rules for contributors too. Avoid renaming or removing a name after it's released, and if a variable really has to be renamed, keep reading the old one as a fallback.
+
+## When a theme breaks the app
+
+`* { display: none; }` is perfectly valid CSS. It also hides the setting you'd need to undo it.
+
+My first answer was `?safe`. Add it to the URL and the client loads without your CSS. But the desktop app and installed web apps don't have an address bar, so the people using them would have been stuck.
+
+Now the client looks after itself as well:
+
+- **If your CSS hides the app, it gets turned off.** The client checks a grid of points across the window to see if the app is still there. If it isn't, it checks again without your CSS, so your theme only gets blamed when it's really at fault.
+- **If you restart three times within a minute, it gets turned off too.** Some problems are hard to detect, like black text on a black background. But if you keep restarting the app, something is probably wrong.
+
+Either way you get a message explaining what happened, with a button to turn your CSS back on. I kept `?safe` too, as a last resort.
+
+## What real themes taught me
+
+Reading the code only gets you so far. Some problems didn't show up until there was a real theme on top.
+
+While testing, I used a theme that puts an image behind the whole app. It showed through the sidebar in direct messages, but in servers the channel list stayed solid. It turned out that every category was painting its own background on top. Categories are see-through by default now, unless you're dragging one.
+
+Then the beta testers got to it. One of them wanted every single part of the app to be the same colour, folders and replies included. The real goal was to stop seeing rounded corners, so I suggested removing the corners instead. That worked, except on some of the buttons in settings, which had their own fixed sizes that a theme wasn't meant to reach.
+
+So I went through the rest of the interface looking for anything else I'd missed, and now I have a list to work through. People will use an API in ways you didn't plan for, and that's how you find the gaps.
+
+## A word on safety
+
+Custom CSS can do more than change colours. It can load files from other websites, which shows them your IP address. Combined with the right selectors, it can even leak some of what's on your screen.
+
+That's why the hooks don't include things like user or channel IDs, and why there's a warning next to the editor. Treat a theme from a stranger like you'd treat their code.
+
+## Where it is now
+
+Custom CSS is in beta and being tested thoroughly. You'll find it at the bottom of **Settings → Appearance**. Your CSS stays on your device for now, so you'll need to copy it to each one you use.
+
+There are limits too. Text fields, checkboxes, switches and a few other controls come from a library called [mdui](https://www.mdui.org/en/), which keeps their insides in a shadow root. Hooks can't reach in there, and these controls read their own `--mdui-color-*` variables. If you change the accent colour, set `--mdui-color-primary` too, or they'll keep the old one.
+
+If you want to make a theme, start with the [guide](https://github.com/stoatchat/for-web/blob/main/doc/src/theming/custom-css.md). And if you want to style something that doesn't have a hook yet, [open an issue](https://github.com/stoatchat/for-web/issues) and tell us what it is.
